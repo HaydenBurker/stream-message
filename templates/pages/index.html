@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stream Message</title>
+  </head>
+  <body>
+    <button id="button">Stream Message</button>
+    <p id="message"></p>
+
+    <script>
+      const buttonNode = document.getElementById("button");
+      const messageNode = document.getElementById("message");
+
+      async function streamMessage() {
+        const response = await fetch("/stream-message");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          const buffer = decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+
+          for (const line of lines) {
+            if (line.trim()) {
+              const obj = JSON.parse(line);
+              messageNode.textContent += obj.message;
+              console.log(obj);
+            }
+          }
+        }
+      }
+
+      buttonNode.addEventListener("click", streamMessage);
+    </script>
+  </body>
+</html>
