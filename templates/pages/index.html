@@ -13,8 +13,7 @@
       const buttonNode = document.getElementById("button");
       const messageNode = document.getElementById("message");
 
-      async function streamMessage() {
-        const response = await fetch("/stream-message");
+      async function processResponse(response, cb) {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
 
@@ -31,11 +30,17 @@
           for (const line of lines) {
             if (line.trim()) {
               const obj = JSON.parse(line);
-              messageNode.textContent += obj.message;
-              console.log(obj);
+              cb(obj);
             }
           }
         }
+      }
+
+      async function streamMessage() {
+        const response = await fetch("/stream-message");
+        processResponse(response, (obj) => {
+          messageNode.textContent += obj.message;
+        });
       }
 
       buttonNode.addEventListener("click", streamMessage);
